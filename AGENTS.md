@@ -2,6 +2,20 @@
 
 Read this file on checkout. Work from the branch or commit named in your assignment. For a PR, record its head SHA before starting so another worker can reproduce your result.
 
+## Publishing and consuming changes to main
+
+DevLab uses a VTP-style distribution model implemented with Git. The domain is the git-rupavlov/DevLab repository. The maintainer acts as the publisher and merges reviewed worker PRs into main. Workers act as clients of the published baseline and can propose the next change on task branches. The published revision is the full commit SHA of origin/main. Determine revision order using Git ancestry.
+
+At task start and before handoff or promotion:
+
+1. Verify origin points to the assigned DevLab repository, then run `git fetch origin`. If fetch fails, report the last known revision as stale.
+2. Read current coordination instructions with `git show origin/main:AGENTS.md` and record `git rev-parse origin/main`. For an assigned PR or pinned deployment, separately record `git rev-parse HEAD` for the revision actually inspected or deployed.
+3. For new work, branch from the fetched baseline with `git switch -c <task-branch> origin/main` in a clean checkout. For an existing shared task branch, coordinate with its owner and merge the fetched baseline when integration is needed. Preserve local changes and other workers' commits.
+4. To update a clean local main, switch to main and run `git merge --ff-only origin/main`. If histories diverge, stop and report both SHAs. Never force-push main or discard local work to synchronize it.
+5. Submit changes through a PR. Before merging, the publisher checks the current main and PR head, resolves conflicts and reviews the combined change. After merge, workers pick up the published SHA on their next fetch. Keep running lab jobs pinned through completion. Deployment is a separate assignment.
+
+Include the observed main SHA and actual task SHA in the handoff so the maintainer can identify stale workers. Synchronization is pull-based at these checkpoints.
+
 ## Current KVM baseline
 
 The Ubuntu/KVM and Ansible implementation is tracked in [PR #1](https://github.com/git-rupavlov/DevLab/pull/1). Open the PR to see its current state and revision. The [first lab runbook at the initial Cisco baseline](https://github.com/git-rupavlov/DevLab/blob/9b46bb8394c4bece6b26bae3b72d0f2f07d51955/docs/first-lab.md) is a stable reference. Follow the copy of `docs/first-lab.md` in the revision you are reviewing or deploying.
