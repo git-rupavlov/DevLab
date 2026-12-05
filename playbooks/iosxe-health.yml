@@ -1,0 +1,15 @@
+---
+- name: Inspect IOS XE interface state
+  hosts: iosxe
+  gather_facts: false
+  tasks:
+    - name: Read IPv4 interface summary
+      cisco.ios.ios_command:
+        commands:
+          - show ip interface brief
+      register: interfaces
+      changed_when: false
+
+    - name: Display interface addresses and line protocol state
+      ansible.builtin.debug:
+        var: interfaces.stdout_lines[0]

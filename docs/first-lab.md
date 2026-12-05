@@ -46,4 +46,31 @@ ansible-playbook -i ~/.config/devlab/hosts.yml --private-key ~/.ssh/devlab playb
 
 Show the inventory alias, predict which guest's kernel will be reported, then run the playbook. Compare the summary with `uname -r` and `df -hP /` in the target SSH session. A successful recap should show changed=0 and unreachable=0. If SSH times out, check the lease and controller route. For permission denied, inspect the remote username and installed public key. If SSH succeeds but fact collection fails, check Python 3 on the target.
 
-The initial guests use a lab administrator account for bootstrap. The snapshot itself runs without sudo. Cisco nodes, an exercise traffic network, Podman packaging and MCP tools are later layers.
+The initial guests use a lab administrator account for bootstrap. The snapshot itself runs without sudo. The optional IOS XE workflow below can target an existing lab router. Provisioning a Cisco node, the exercise traffic network, Podman packaging and MCP remain later layers.
+
+## KVM worker handoff
+
+Inspect branch `stack/kvm-baseline` (draft PR #1). For a repository review, report the inspected Git SHA, whether the host meets the documented requirements, and any mismatches in the image path, libvirt network, or available resources. A review does not require provisioning guests.
+
+For a live run, record the SHA actually deployed, guest aliases, Ansible version and sanitized Linux play recap. Acceptance is failed=0, unreachable=0, changed=0 and matching kernel and root filesystem observations from the target. Mark unexecuted steps as pending. Keep actual addresses, keys and detailed device output on the controller.
+
+## Optional IOS XE interface snapshot
+
+Use one reachable IOS XE lab alias and an account permitted to run `show ip interface brief`. This workflow uses the network CLI over SSH. On the Ubuntu 24.04 controller, use a separate Python environment for the Cisco collections. Keep the system Ansible installation for the Linux baseline.
+
+```bash
+sudo apt-get install -y python3-venv
+python3 -m venv ~/.venvs/devlab-network
+source ~/.venvs/devlab-network/bin/activate
+python -m pip install 'ansible==12.0.0' ansible-pylibssh
+ansible-galaxy collection list cisco.ios
+cp -i inventory/iosxe.example.yml ~/.config/devlab/iosxe.yml
+```
+
+Set the host address and username in the private copy. Open an SSH session from the controller and verify the lab router's host key against its console fingerprint. From the repository root run:
+
+```bash
+ansible-playbook -i ~/.config/devlab/iosxe.yml playbooks/iosxe-health.yml --limit devlab-r1 --ask-pass
+```
+
+For a walkthrough, predict the administrative and line protocol states of one interface, run the snapshot, and compare the selected row to the console output. An interface with both states up establishes link status. Use a separate endpoint check to demonstrate application reachability.
