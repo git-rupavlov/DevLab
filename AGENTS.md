@@ -16,9 +16,32 @@ At task start and before handoff or promotion:
 
 Include the observed main SHA and actual task SHA in the handoff so the maintainer can identify stale workers. Synchronization is pull-based at these checkpoints.
 
+## Worker notification setup
+
+On each Ubuntu worker, install the observer from the reviewed checkout as the worker user:
+
+```bash
+install -Dm755 ops/workers/watch-main.sh ~/.local/bin/devlab-watch-main
+mkdir -p ~/.config/systemd/user
+install -m644 ops/workers/devlab-main.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now devlab-main.timer
+journalctl --user -u devlab-main.service
+```
+
+The user systemd manager must be running for polling to operate. Every two minutes the observer checks the published SHA and logs changes in the journal. Intermediate commits between polls can be inspected with Git. The checkout and active jobs stay pinned until their normal synchronization checkpoint.
+
+A repository administrator can apply `ops/github/main-ruleset.json` in GitHub Settings → Rules → Rulesets using Import, or create it once with `gh api --method POST repos/git-rupavlov/DevLab/rulesets --input ops/github/main-ruleset.json`. Check for an existing rule of the same name before creating it. The rule requires a PR, permits a solo maintainer to merge, and blocks force pushes and deletion of main.
+
 ## Current KVM baseline
 
 The Ubuntu/KVM and Ansible implementation is tracked in [PR #1](https://github.com/git-rupavlov/DevLab/pull/1). Open the PR to see its current state and revision. The [first lab runbook at the initial Cisco baseline](https://github.com/git-rupavlov/DevLab/blob/9b46bb8394c4bece6b26bae3b72d0f2f07d51955/docs/first-lab.md) is a stable reference. Follow the copy of `docs/first-lab.md` in the revision you are reviewing or deploying.
+
+### Active assignment for vs-core
+
+On the Ubuntu KVM host, perform the read-only readiness inspection for PR #1. Record both the fetched main SHA and the inspected PR head. Compare available RAM, disk space, KVM access, required tools, cloud image, active libvirt network and guest name availability with the runbook. Report a sanitized **ready**, **blocked**, or **pending** result in the assigning thread. If both guest names are already present, report their status before proposing any action.
+
+After a ready result, proceed with the assigned first lab deployment on the designated lab host: provision the two new guests per the runbook, run the Linux snapshot, and compare kernel and root filesystem observations with the target. Preserve existing guests and report collisions or partial builds. Install the main observer from the reviewed main revision on the worker, record its first journal entry, then report any later SHA transition when observed. Keep Cisco validation pending until a target is designated.
 
 ## vs-core kvm-remote worker
 
