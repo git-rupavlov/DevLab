@@ -1,0 +1,12 @@
+all:
+  children:
+    iosxe:
+      hosts:
+        devlab-r1:
+          ansible_host: 192.0.2.1
+      vars:
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_network_os: cisco.ios.ios
+        ansible_network_cli_ssh_type: libssh
+        ansible_user: lab-reader
+        ansible_become: false

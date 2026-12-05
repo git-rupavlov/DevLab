@@ -1,0 +1,7 @@
+all:
+  children:
+    linux:
+      hosts:
+        devlab-linux01:
+          ansible_host: 192.0.2.10  # Replace in your private copy
+          ansible_user: lab

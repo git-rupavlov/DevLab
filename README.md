@@ -1,5 +1,7 @@
 # DevLab
 
+[Build the first KVM lab and run the health snapshot](docs/first-lab.md).
+
 A practical lab for building, troubleshooting, and documenting infrastructure automation across **Cisco networking and Linux**.
 
 The lab is designed to turn operational work into repeatable, testable, and reviewable workflows. Start safely with a simulated or isolated environment, then promote proven automation deliberately.
@@ -38,7 +40,7 @@ docs/                  architecture, runbooks, decisions, troubleshooting
 tests/                 offline tests and mock data
 ```
 
-Directories will be added as the first working workflows are implemented.
+The tree above includes planned directories. The first runnable workflow is in `playbooks/`.
 
 ## Safety baseline
 

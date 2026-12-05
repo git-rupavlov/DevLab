@@ -1,0 +1,20 @@
+---
+- name: Inspect Linux lab hosts
+  hosts: linux
+  gather_facts: false
+  become: false
+  tasks:
+    - name: Read distribution and kernel facts
+      ansible.builtin.setup:
+        gather_subset: ['!all', '!min', distribution, kernel]
+    - name: Read root filesystem capacity
+      ansible.builtin.command: df -hP /
+      register: root_disk
+      changed_when: false
+    - name: Display host summary
+      ansible.builtin.debug:
+        msg:
+          target: "{{ inventory_hostname }}"
+          distribution: "{{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}"
+          kernel: "{{ ansible_facts.kernel }}"
+          root_filesystem: "{{ root_disk.stdout_lines }}"
