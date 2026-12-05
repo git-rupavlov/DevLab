@@ -1,0 +1,9 @@
+[Unit]
+Description=Poll the DevLab main revision
+
+[Timer]
+OnStartupSec=30s
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target
