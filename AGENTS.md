@@ -1,0 +1,30 @@
+# DevLab worker instructions
+
+Read this file on checkout. Work from the branch or commit named in your assignment. For a PR, record its head SHA before starting so another worker can reproduce your result.
+
+## Current KVM baseline
+
+The Ubuntu/KVM and Ansible implementation is tracked in [PR #1](https://github.com/git-rupavlov/DevLab/pull/1). Open the PR to see its current state and revision. The [first lab runbook at the initial Cisco baseline](https://github.com/git-rupavlov/DevLab/blob/9b46bb8394c4bece6b26bae3b72d0f2f07d51955/docs/first-lab.md) is a stable reference. Follow the copy of `docs/first-lab.md` in the revision you are reviewing or deploying.
+
+## vs-core kvm-remote worker
+
+1. **Repository inspection.** Record the branch and `git rev-parse HEAD`. Read the runbook, provisioning script, inventory example and playbook together. An assignment to “look into the repo” calls for an inspection report. VM creation, package installation and lab runs are separate tasks.
+2. **Host readiness, when assigned.** On the Ubuntu hypervisor, inspect available memory and image storage, the KVM device, installed virtualization tools, the active libvirt management network, and existing domain or disk names. Compare them with the runbook. Report a missing prerequisite and its impact.
+3. **Deployment, when assigned.** Use the named lab guests and the verified cloud image specified in the runbook. Preserve existing domains and disks. If provisioning stops midway, inspect the domain and disk before retrying. Keep real inventory and keys on the controller.
+4. **Linux validation, when assigned.** Run the health play against the explicit target alias. Record the recap and compare kernel and root filesystem observations with the target console. A pass requires the intended host to execute tasks with failed=0, unreachable=0 and changed=0. A skipped or unmatched host is pending.
+5. **Cisco validation, when assigned.** Use the designated IOS XE lab alias and read-only account. Compare one interface's administrative and line protocol state with the device console. If no target is available, mark Cisco pending independently of Linux.
+
+## Workers changing code or documentation
+
+Read the relevant playbook and runbook before editing. Work on the assigned branch and preserve other workers' changes. Refresh the branch head before pushing. If a change affects a command, dependency or expected result, update its runbook in the same change. Use lab aliases and sanitized examples in Git.
+
+## Handoff
+
+Return the following in the assigning thread or requested report location:
+
+- Task, branch, exact commit and execution environment.
+- Actions actually performed and the target alias, if applicable.
+- Result for each step: **passed**, **failed**, or **pending**. Include a short observation or sanitized recap for each executed check.
+- For a blocker, give the failing step, its impact and the next concrete action.
+
+Keep credentials, private addresses and raw configurations out of public reports. Distinguish a source review from an observed result on the hypervisor or a guest.
