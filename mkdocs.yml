@@ -1,0 +1,23 @@
+site_name: DevLab
+site_description: Cisco and Linux infrastructure lab
+site_url: https://git-rupavlov.github.io/DevLab/
+repo_url: https://github.com/git-rupavlov/DevLab
+docs_dir: portal
+theme:
+  name: material
+  font: false
+  palette:
+    primary: blue grey
+    accent: teal
+nav:
+  - Lab overview: index.md
+  - Linux health snapshot: linux.md
+  - Operator workspace: operator.md
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
