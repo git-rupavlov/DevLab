@@ -1,0 +1,3 @@
+[Network]
+NetworkName=kvm-ztp-net
+Driver=bridge

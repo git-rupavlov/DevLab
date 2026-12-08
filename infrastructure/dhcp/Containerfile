@@ -1,0 +1,4 @@
+FROM docker.io/library/debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends kea-dhcp4-server && rm -rf /var/lib/apt/lists/*
+ENTRYPOINT ["/bin/sh", "-c", "mkdir -p /run/kea && exec /usr/sbin/kea-dhcp4 \"$@\"", "--"]
+CMD ["-c", "/etc/kea/kea-dhcp4.conf"]

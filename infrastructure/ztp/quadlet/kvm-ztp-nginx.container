@@ -1,0 +1,9 @@
+[Container]
+ContainerName=kvm-ztp-nginx
+Pod=kvm-ztp.pod
+Image=docker.io/library/nginx:stable-alpine
+Volume=/srv/kvm-ztp/scripts:/usr/share/nginx/html/scripts:ro,z
+Volume=/srv/kvm-ztp/configs:/usr/share/nginx/html/configs:ro,z
+Volume=/srv/kvm-ztp/images:/usr/share/nginx/html/images:ro,z
+[Service]
+Restart=on-failure

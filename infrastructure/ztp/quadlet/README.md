@@ -1,0 +1,2 @@
+# Staged Quadlet migration
+Not tested. Replace RFC 5737 address in .pod with assigned host address. Inspect existing network, port and containers; stop/remove conflicting manual objects only during approved migration, preserving bind mounts. Install reviewed .network/.pod/.container files under /etc/containers/systemd/, daemon-reload, inspect generated units and start kvm-ztp-nginx.service. Add [Install] WantedBy=multi-user.target to the container unit after validation and reload. Check network ownership before removing an existing network.

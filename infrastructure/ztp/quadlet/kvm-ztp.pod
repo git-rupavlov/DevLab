@@ -1,0 +1,4 @@
+[Pod]
+PodName=kvm-ztp-pod
+Network=kvm-ztp.network
+PublishPort=192.0.2.5:8080:80/tcp
