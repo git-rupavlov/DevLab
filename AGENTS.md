@@ -65,3 +65,6 @@ Return the following in the assigning thread or requested report location:
 - For a blocker, give the failing step, its impact and the next concrete action.
 
 Keep credentials, private addresses and raw configurations out of public reports. Distinguish a source review from an observed result on the hypervisor or a guest.
+
+## DHCP and ZTP service workers
+Read [provisioning architecture](docs/provisioning/architecture.md), both service runbooks and the IOS XE test before changing these services. DHCP and ZTP are independent pods. Deployment requires an explicit lab-host assignment and verified scope ownership, interface, port availability and absence of competing DHCP. Keep actual addresses and captures local; use documentation addresses in Git. Preserve existing pods, leases and configuration. Do not auto-start DHCP during checkout or worker synchronization. Report DHCP, HTTP transfer, Python execution and persistence as independent results. The C8000V HTTP bootstrap failure remains open; do not claim end-to-end success.
