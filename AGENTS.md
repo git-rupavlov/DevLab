@@ -68,3 +68,6 @@ Keep credentials, private addresses and raw configurations out of public reports
 
 ## DHCP and ZTP service workers
 Read [provisioning architecture](docs/provisioning/architecture.md), both service runbooks and the IOS XE test before changing these services. DHCP and ZTP are independent pods. Deployment requires an explicit lab-host assignment and verified scope ownership, interface, port availability and absence of competing DHCP. Keep actual addresses and captures local; use documentation addresses in Git. Preserve existing pods, leases and configuration. Do not auto-start DHCP during checkout or worker synchronization. Report DHCP, HTTP transfer, Python execution and persistence as independent results. The C8000V HTTP bootstrap failure remains open; do not claim end-to-end success.
+
+## UI workers
+Read [UI architecture](docs/ui-architecture.md) and [UI runbook](ui/README.md). Run npm install, npm test and npm run build on the assigned worker; report actual results and commit the reviewed lockfile through a PR. Verify the browser views, device/range filters, chart zoom and CSV. Demo data must remain labeled; no live claims or device changes. Deployment to kvm-ui-pod is a separate assignment. Preserve all existing pods and services.
