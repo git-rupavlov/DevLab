@@ -1,12 +1,12 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import * as echarts from 'echarts';
-import {Activity,Box,ChartNoAxesCombined,CheckCircle2,ChevronRight,Circle,GitBranch,LayoutDashboard,Network,Search,Server,Terminal,TriangleAlert} from 'lucide-react';
+import {BookOpen,Activity,Box,ChartNoAxesCombined,CheckCircle2,ChevronRight,Circle,GitBranch,LayoutDashboard,Network,Search,Server,Terminal,TriangleAlert} from 'lucide-react';
 import {devices,services,events,samples,ranges,referenceTime,formatTime,type Range,type Metric} from './model';
 import './style.css';
 
-type Page='Overview'|'Devices'|'Services'|'Telemetry'|'Provisioning';
-const nav=[{name:'Overview',icon:LayoutDashboard},{name:'Devices',icon:Network},{name:'Services',icon:Box},{name:'Telemetry',icon:Activity},{name:'Provisioning',icon:GitBranch}] as const;
+type Page='Overview'|'Devices'|'Services'|'Telemetry'|'Provisioning'|'Documentation';
+const nav=[{name:'Overview',icon:LayoutDashboard},{name:'Devices',icon:Network},{name:'Services',icon:Box},{name:'Telemetry',icon:Activity},{name:'Provisioning',icon:GitBranch},{name:'Documentation',icon:BookOpen}] as const;
 function Status({state}:{state:string}){return <span className={'status '+state}><span/> {state}</span>}
 function MetricChart({range,device,selected,overlay}:{range:Range;device:string;selected:Metric[];overlay:boolean}){
  const ref=useRef<HTMLDivElement>(null),instance=useRef<echarts.ECharts|null>(null);
@@ -53,7 +53,7 @@ function App(){
  useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('devlab-theme',theme)},[theme]);
  return <div className="shell"><aside><div className="brand"><div className="logo"><Terminal size={20}/></div><div>DEVLAB<small>CONTROL PLANE / 01</small></div></div><div className="navlabel">WORKSPACE</div><nav>{nav.map(n=><button key={n.name} className={page===n.name?'selected':''} aria-current={page===n.name?'page':undefined} onClick={()=>setPage(n.name)}><n.icon size={17}/>{n.name}<ChevronRight size={13} className="chevron"/></button>)}</nav><div className="sidebarfoot"><span className="demodot"/> Fixture data source<br/><small>No live backend connected</small></div></aside><main><header><div className="crumb">Workspace <ChevronRight size={14}/> {page}</div><div className="headeractions"><span className="demobadge">DEMO DATA</span><button onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?'Light':'Dark'} theme</button></div></header><div className="content"><div className="heading"><div><div className="eyebrow">INFRASTRUCTURE / {page.toUpperCase()}</div><h1>{page==='Overview'?'Infrastructure overview':page}</h1><p>Network automation, provisioning and observability.</p></div><ChartNoAxesCombined size={28}/></div>
  {page==='Overview'&&<><div className="kpis">{[{title:'Devices',value:devices.length,sub:'Example inventory'},{title:'Reachable',value:devices.filter(x=>x.state==='reachable').length,sub:'Fixture status'},{title:'Services',value:services.filter(x=>x.state==='running').length,sub:'Example running pods'},{title:'Provisioning errors',value:events.filter(x=>x.state==='failed').length,sub:'Reconstructed scenario'}].map(k=><div className="kpi" key={k.title}><small>{k.title}</small><strong>{String(k.value).padStart(2,'0')}</strong><span>{k.sub}</span></div>)}</div><Telemetry/><div className="split"><Services/><Provisioning/></div></>}
- {page==='Telemetry'&&<Telemetry/>}{page==='Devices'&&<Devices/>}{page==='Services'&&<Services/>}{page==='Provisioning'&&<Provisioning/>}
+ {page==='Telemetry'&&<Telemetry/>}{page==='Devices'&&<Devices/>}{page==='Services'&&<Services/>}{page==='Provisioning'&&<Provisioning/>}{page==='Documentation'&&<section className="panel docs-panel"><div className="panelhead"><div><h2>Project handbook</h2><p>Bundled, offline-capable public documentation</p></div><a href={import.meta.env.BASE_URL+'handbook/index.html'} target="_blank" rel="noopener noreferrer">Open standalone</a></div><iframe title="DevLab project handbook" src={import.meta.env.BASE_URL+'handbook/index.html'} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/></section>}
  <footer>DEVLAB / v0.1.0 · SIMULATED DATA · READ ONLY</footer></div></main></div>
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
