@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "predev": "python3 ../tools/build_handbook.py",
+    "prebuild": "python3 ../tools/build_handbook.py"
   },
   "dependencies": {
     "react": "19.1.1",

@@ -71,3 +71,6 @@ Read [provisioning architecture](docs/provisioning/architecture.md), both servic
 
 ## UI workers
 Read [UI architecture](docs/ui-architecture.md) and [UI runbook](ui/README.md). Run npm install, npm test and npm run build on the assigned worker; report actual results and commit the reviewed lockfile through a PR. Verify the browser views, device/range filters, chart zoom and CSV. Demo data must remain labeled; no live claims or device changes. Deployment to kvm-ui-pod is a separate assignment. Preserve all existing pods and services.
+
+## Documentation workers
+Maintain the public Markdown chapters under handbook/ as the shared web documentation source; never hand-edit generated HTML. Update the relevant chapter and engineering runbook in the same PR as a behavior change. Run the Python generator and unittest suite, inspect search and navigation, and verify UI embedding. Use sanitized examples and explicit implemented/observed/planned status. GitHub Pages publishes static documentation only; never include private inventory or live API endpoints. Confirm Pages deployment separately from merge.

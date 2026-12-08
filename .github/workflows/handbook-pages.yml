@@ -1,0 +1,37 @@
+name: Public handbook
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'handbook/**'
+      - 'tools/**'
+      - '.github/workflows/handbook-pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: handbook-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tools -p 'test_*.py'
+      - run: python3 tools/build_handbook.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ui/public/handbook
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy handbook
+        id: deployment
+        uses: actions/deploy-pages@v4
