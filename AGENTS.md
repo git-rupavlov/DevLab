@@ -71,3 +71,9 @@ Read [provisioning architecture](docs/provisioning/architecture.md), both servic
 
 ## Active application implementation handoff
 The designated kvm-remote worker is assigned the application implementation lead role. Read [agent registry](agents/registry.json) and [active assignment](agents/tasks/active/kvm-remote.md) at the published main revision before starting new work. Follow its implementation phases, authorization gates and reporting contract. This supersedes the older application-readiness-only scope for this task; existing KVM safety rules remain in force. The Git observer does not execute assignments. Continue offline implementation and testing while approval or deployment is blocked. The maintainer remains responsible for publishing reviewed changes.
+
+## UI workers
+Read [UI architecture](docs/ui-architecture.md) and [UI runbook](ui/README.md). Run npm install, npm test and npm run build on the assigned worker; report actual results and commit the reviewed lockfile through a PR. Verify the browser views, device/range filters, chart zoom and CSV. Demo data must remain labeled; no live claims or device changes. Deployment to kvm-ui-pod is a separate assignment. Preserve all existing pods and services.
+
+## Documentation workers
+Maintain the public Markdown chapters under handbook/ as the shared web documentation source; never hand-edit generated HTML. Update the relevant chapter and engineering runbook in the same PR as a behavior change. Run the Python generator and unittest suite, inspect search and navigation, and verify UI embedding. Use sanitized examples and explicit implemented/observed/planned status. GitHub Pages publishes static documentation only; never include private inventory or live API endpoints. Confirm Pages deployment separately from merge.
