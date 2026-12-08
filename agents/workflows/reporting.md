@@ -1,0 +1,3 @@
+# Worker reporting
+
+Each report: assignment ID, worker ID, UTC time, observed main SHA, task SHA, host alias, phase, actual commands/checks, passed/failed/pending results, blockers, next action, PR URL, deployment SHA/image ID if applicable. Redact private paths, addresses and secrets from public reports. Distinguish reported status from independently observed results. Do not write heartbeat noise to main. Use assignment thread or sanitized PR comments. If observer notices a new main revision, inspect AGENTS.md at the next safe checkpoint, never interrupt running jobs or apply changes automatically.

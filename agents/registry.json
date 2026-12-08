@@ -1,0 +1,20 @@
+{
+  "apiVersion": "devlab/v1",
+  "workers": [
+    {
+      "id": "kvm-remote",
+      "role": "implementation-lead",
+      "platform": "Ubuntu KVM hypervisor",
+      "capabilities": [
+        "repository",
+        "build",
+        "test",
+        "kvm-readiness",
+        "podman-deployment-after-authorization"
+      ],
+      "reportedObserverSeconds": 120,
+      "assignment": "agents/tasks/active/kvm-remote.md",
+      "status": "reported-ready"
+    }
+  ]
+}

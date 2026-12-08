@@ -1,0 +1,61 @@
+{
+  "apiVersion": "devlab/v1",
+  "services": [
+    {
+      "id": "ui",
+      "pod": "kvm-ui-pod",
+      "container": "kvm-ui-nginx",
+      "image": "localhost/devlab-ui",
+      "build": {
+        "context": ".",
+        "containerfile": "ui/Containerfile",
+        "tagSource": "git_sha"
+      },
+      "network": {
+        "bind": "127.0.0.1",
+        "hostPort": 8090,
+        "containerPort": 80
+      },
+      "health": {
+        "path": "/",
+        "expectedStatus": 200,
+        "requiredAssets": [
+          "/handbook/index.html"
+        ]
+      },
+      "deployment": {
+        "target": "infrastructure-guest",
+        "approval": "published revision and assignment gates",
+        "rollback": "previous image and config"
+      }
+    },
+    {
+      "id": "dhcp",
+      "pod": "kvm-dhcp-pod",
+      "container": "kvm-dhcp-kea",
+      "network": {
+        "mode": "host",
+        "port": 67,
+        "protocol": "udp"
+      },
+      "deployment": {
+        "approval": "separate explicit authorization",
+        "managedBy": "existing runbook"
+      }
+    },
+    {
+      "id": "ztp",
+      "pod": "kvm-ztp-pod",
+      "container": "kvm-ztp-nginx",
+      "network": {
+        "mode": "bridge",
+        "hostPort": 8080,
+        "containerPort": 80
+      },
+      "deployment": {
+        "approval": "separate explicit authorization",
+        "managedBy": "existing runbook"
+      }
+    }
+  ]
+}
