@@ -1,0 +1,39 @@
+name: DevLab checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  handbook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python tools/build_handbook.py
+      - run: python -m unittest discover -s tools -p 'test_*.py'
+
+  ui:
+    runs-on: ubuntu-latest
+    container: node:22-alpine
+    steps:
+      - uses: actions/checkout@v4
+      - run: apk add --no-cache python3
+      - working-directory: ui
+        run: npm ci --no-audit --no-fund
+      - working-directory: ui
+        run: npm test
+      - working-directory: ui
+        run: npm audit --omit=dev --audit-level=high
+      - working-directory: ui
+        run: npm run build
+
+  lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python ops/deploy/test_labctl.py
+      - run: python ops/deploy/labctl.py docs-build

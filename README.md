@@ -52,3 +52,9 @@ Directories will be added as the first working workflows are implemented.
 ## First milestone
 
 Create a sanitized lab inventory, choose one reachable Cisco target and one Linux target (physical, virtual, or emulated), then implement a read-only health snapshot for each. The platform-specific choices are recorded in the lab inventory before any device-changing workflow is added.
+
+## DevLab UI
+The [UI preview](ui/README.md) provides the initial read-only dashboard. See [UI architecture](docs/ui-architecture.md). All current UI data is simulated; provisioning and telemetry integration are pending.
+
+## Public engineering handbook
+Authoritative public web handbook chapters live in [handbook/](handbook/). Generate locally with python3 tools/build_handbook.py. The UI bundles the same static output; GitHub Actions publishes it to GitHub Pages after configuration and merge. Expected URL: https://git-rupavlov.github.io/DevLab/ (publication not yet verified).
