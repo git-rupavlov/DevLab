@@ -52,3 +52,15 @@ Directories will be added as the first working workflows are implemented.
 ## First milestone
 
 Create a sanitized lab inventory, choose one reachable Cisco target and one Linux target (physical, virtual, or emulated), then implement a read-only health snapshot for each. The platform-specific choices are recorded in the lab inventory before any device-changing workflow is added.
+
+## Learning portal
+
+Read the [first exercise](portal/linux.md) or preview the MkDocs site from this checkout:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-portal.txt
+.venv/bin/mkdocs serve
+```
+
+Open the loopback address printed by MkDocs. For public hosting, select **Settings → Pages → Source → GitHub Actions**, then run the DevLab portal workflow on main. The public site contains the lessons and sanitized topology. Cockpit and VS Code use private lab access.
