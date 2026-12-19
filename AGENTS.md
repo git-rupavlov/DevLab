@@ -2,6 +2,10 @@
 
 Read this file on checkout. Work from the branch or commit named in your assignment. For a PR, record its head SHA before starting so another worker can reproduce your result.
 
+## Codex worker check-in
+
+The authoritative repository is [git-rupavlov/DevLab](https://github.com/git-rupavlov/DevLab), branch `main`. On every new session, resume and handoff, follow [worker sync](ops/workers/sync.md). While working, check for updates at safe checkpoints and after each observed revision change. Read the registry and your active assignments from the freshly fetched commit. Never move an in-progress job to a different revision automatically.
+
 ## Publishing and consuming changes to main
 
 DevLab uses a VTP-style distribution model implemented with Git. The domain is the git-rupavlov/DevLab repository. The maintainer acts as the publisher and merges reviewed worker PRs into main. Workers act as clients of the published baseline and can propose the next change on task branches. The published revision is the full commit SHA of origin/main. Determine revision order using Git ancestry.
@@ -74,4 +78,4 @@ The designated kvm-remote worker is assigned the application implementation lead
 
 ## Skydive verification for kvm-remote
 
-Read [DEVLAB-SKY-002](agents/tasks/active/skydive.md) for the separate, pinned foreground inspection and report the outcome on PR #11. The UI preview assignment remains unchanged.
+Read [DEVLAB-SKY-003](agents/tasks/active/skydive.md) for the separate, pinned inventory check. SKY-002 has reported on PR #11. The UI preview assignment remains unchanged.
