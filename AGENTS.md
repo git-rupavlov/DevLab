@@ -71,3 +71,7 @@ Read [provisioning architecture](docs/provisioning/architecture.md), both servic
 
 ## Active application implementation handoff
 The designated kvm-remote worker is assigned the application implementation lead role. Read [agent registry](agents/registry.json) and [active assignment](agents/tasks/active/kvm-remote.md) at the published main revision before starting new work. Follow its implementation phases, authorization gates and reporting contract. This supersedes the older application-readiness-only scope for this task; existing KVM safety rules remain in force. The Git observer does not execute assignments. Continue offline implementation and testing while approval or deployment is blocked. The maintainer remains responsible for publishing reviewed changes.
+
+## Skydive verification for kvm-remote
+
+Read [DEVLAB-SKY-002](agents/tasks/active/skydive.md) for the separate, pinned foreground inspection and report the outcome on PR #11. The UI preview assignment remains unchanged.
