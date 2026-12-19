@@ -1,0 +1,36 @@
+# DevLab · Skydive 0.28.0
+
+Live, foreground evaluation on a dedicated, trusted single-user Linux x86_64 lab host. This package runs the upstream analyzer and agent on the same host. It does not configure VMs, networks, firewall, system services or guest credentials. Run from a real terminal and keep the password private.
+
+## Worker instructions
+
+1. Confirm the intended hypervisor and available resources. Use a regular account with access to a read-only libvirt UNIX socket and Python 3.9+, virsh and HTTPS access to GitHub. No Docker or sudo needed. Remove any existing port forwarding to the chosen ports before starting. If ports are busy, leave existing services alone.
+2. Run the preflight and optional smoke test from this directory. The smoke test starts real processes without enabling the libvirt probe, checks HTTP access and host discovery, then stops both. A host-only result does not verify VM discovery.
+
+    python3 run.py --check
+    python3 run.py --smoke
+    python3 run.py --live
+
+3. The first run downloads the official Linux amd64 executable (about 156 MiB) to ~/.cache/devlab-skydive/skydive-0.28.0. The SHA256 in run.py pins the exact artifact observed during testing. The release API did not supply an independent digest. For offline use place the same executable in that path with mode 0700. Do not run other builds with this socket configuration.
+4. Use this tunnel from your workstation, replacing KVM_HOST with your trusted SSH destination. Alternatively forward remote TCP 8082 through VS Code Remote SSH with local port 18082 and private visibility.
+
+    ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18082:127.0.0.1:8082 KVM_HOST
+
+5. Browse to http://127.0.0.1:18082 in a private window. Sign in as viewer with the temporary password printed by --live. Use the Topology view. Compare the graph to these independent read operations.
+
+    virsh --readonly --connect qemu:///system list --name
+    virsh --readonly --connect qemu:///system domiflist VM_NAME
+    bridge link show
+
+Check at least one active router and trace each target interface to its actual bridge. Compare all four attachments with the expected network names using virsh net-info. A network name can differ from its bridge name. Check all running routers before declaring complete coverage. Skydive can omit stopped domains and inactive network definitions. Verify dangling references separately using the offline viewer. Never infer IOS XE port numbering or reachability from the diagram.
+
+6. Report sanitized counts of host, domain, bridge and vlayer2 links, missing domains and mismatches. Do not share session passwords, logs, internal addresses or raw XML. A PARTIAL result permits inspection only. Compare the virsh result to the Skydive probe on modern modular libvirt. This build uses go-libvirt over a UNIX socket and requires lifecycle events. It may not work with every daemon. Do not switch to a writable socket to work around a failure.
+7. Ctrl+C in the launcher stops the processes and clears the temporary directory on normal exit. Close the tunnel separately. After a crash check for orphan processes and private runtime data. No autostart is installed.
+
+## Boundaries
+
+Analyzer TCP/UDP 8082, agent TCP 8081 and embedded etcd TCP 12379/12380 use loopback. Only forward analyzer TCP 8082. The viewer has the built-in guest role. The internal agent uses a separate random cluster credential. Credentials are in a private temporary directory. The older embedded etcd is accessible locally without login, so this is unsuitable for shared or untrusted hosts. Do not expose these ports, publish the UI or use this as a production service. Prefer a dedicated unprivileged user without access to writable hypervisor sockets.
+
+The 0.28.0 build registers flow and injection handlers internally even when no capture is requested. The launcher does not request captures or packet injection. OVS-related initialization errors are expected without OVSDB. Avoid granting extra capabilities. The guest access checks cover anonymous graph access and the viewer's GET access to capture and injection resources. They are not a full security audit.
+
+The unit tests run with python3 -m unittest -v. For source review see the upstream [release](https://github.com/skydive-project/skydive/releases/tag/v0.28.0), [probe](https://github.com/skydive-project/skydive/blob/v0.28.0/topology/probes/libvirt/golibvirt.go) and [policy](https://github.com/skydive-project/skydive/blob/v0.28.0/rbac/policy.csv).

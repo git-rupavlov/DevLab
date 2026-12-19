@@ -1,0 +1,44 @@
+host_id: '@HOST@'
+auth:
+  viewers:
+    type: basic
+    role: guest
+    users:
+      viewer: '@VIEWER@'
+  internal:
+    type: basic
+    role: admin
+    users:
+      probe: '@INTERNAL@'
+agent:
+  listen: 127.0.0.1:8081
+  auth:
+    api:
+      backend: viewers
+    cluster:
+      username: probe
+      password: '@INTERNAL@'
+  topology:
+    probes: [libvirt]
+    libvirt:
+      url: 'unix://@SOCKET@'
+analyzer:
+  listen: 127.0.0.1:8082
+  auth:
+    api:
+      backend: viewers
+    cluster:
+      backend: internal
+      username: probe
+      password: '@INTERNAL@'
+  topology:
+    backend: memory
+    probes: []
+etcd:
+  embedded: true
+  listen: 127.0.0.1:12379
+  data_dir: ./state
+  servers: ['http://127.0.0.1:12379']
+rbac:
+  policy:
+    - g, viewer, guest
