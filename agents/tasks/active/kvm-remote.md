@@ -1,5 +1,7 @@
 # Active assignment: DevLab implementation lead
 
+**Separate active task for this worker** — [DEVLAB-SKY-002 · Skydive verification](skydive.md). Follow its own scope and report on PR #11. The instructions below apply to the UI project.
+
 Assignment ID: DEVLAB-APP-001
 Worker: kvm-remote
 State: assigned
