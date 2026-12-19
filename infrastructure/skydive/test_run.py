@@ -29,3 +29,13 @@ class Readiness(unittest.TestCase):
         with patch.object(run.os,'geteuid',return_value=0):
             with self.assertRaises(ValueError):
                 run.preflight(True)
+
+    def test_inventory_without_viewer(self):
+        with patch.object(run.os, 'geteuid', return_value=1000), \
+             patch.object(run.os, 'umask'), \
+             patch.object(run, 'libvirt_connection', return_value=('sock', set())), \
+             patch.object(run.audit, 'inventory', return_value={}) as inventory, \
+             patch.object(run, 'binary') as binary, patch('builtins.print'):
+            run.run(run.argparse.Namespace(inventory=True))
+            inventory.assert_called_once_with('sock', set())
+            binary.assert_not_called()

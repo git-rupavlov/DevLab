@@ -40,3 +40,18 @@ The unit tests run with python3 -m unittest -v. For source review see the upstre
 Run the foreground viewer from a private interactive terminal. The launcher prints a C8000V audit after startup. Press Enter to recheck after discovery converges. Share only the JSON after the C8000V audit label. Never copy the session password line. This task does not change the existing UI worker assignment.
 
 The reference layout is kvm-c8k01 through kvm-c8k10 with exactly four interfaces each, one on each of kvm-mgmt, kvm-hnet, kvm-inet01 and kvm-inet02. Each path needs an active domain XML target, the same bridge master in Linux, and matching Skydive vlayer2 and layer2 edges. PASS covers this reference layout only. It does not validate guest routing, FTD policy, packet forwarding or the other VMs. PARTIAL includes a changed inventory, shared or missing names, unavailable domains, unsupported bridge types or incomplete discovery. PENDING means a required data source could not be checked. The reads are sequential, so repeat if the host changed during the check. Do not start a VM or change network membership to obtain PASS.
+
+## DEVLAB-SKY-003 • saved layout inspection
+
+The [first host report](https://github.com/git-rupavlov/DevLab/pull/11#issuecomment-7868604256) found all ten targets powered off and differences in saved management attachments. Keep the four-network reference unchanged until the operator confirms the intended layout.
+
+For an assigned read-only inspection, record the reviewed SHA and run the following in a clean checkout on the designated hypervisor as a regular user.
+
+    python3 -m unittest -v
+    python3 run.py --inventory
+
+This reads the active list and persistent XML via the read-only socket. It works with guests off and requires no Skydive process, download or free ports. Share only the aggregate JSON, UTC time and revision. Keep XML and any alternate network names local. Do not start guests or edit attachments.
+
+- Compare definitions_read and definitions_unavailable before interpreting layout_matches. Unavailable includes transient or inaccessible definitions.
+- unique_attachments counts routers with exactly one saved NIC on each reference network. Direct bridge sources require a unique match among the resolved reference bridges. Investigate unresolved_interfaces locally before treating a shortfall as drift.
+- active_at_start is a separate point-in-time count. Saved configuration alone cannot verify live links. During --live, paths_skipped counts paths on inactive or unreadable domains. These remain in the denominator of 40. Only complete live coverage earns PASS.
