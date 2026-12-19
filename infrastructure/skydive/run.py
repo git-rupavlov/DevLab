@@ -70,6 +70,10 @@ def preflight(smoke):
                 raise ValueError(f'Port {port} unavailable. No existing service will be stopped.') from exc
     if smoke:
         return '',set()
+    return libvirt_connection()
+
+
+def libvirt_connection():
     for name in ('libvirt-sock-ro','virtqemud-sock-ro'):
         sock = Path('/run/libvirt')/name
         if sock.is_socket() and os.access(sock,os.W_OK):
@@ -111,6 +115,12 @@ def health(pw,expected,smoke):
 
 def run(args):
     os.umask(0o077)
+    if args.inventory:
+        if os.geteuid() == 0:
+            raise ValueError('Use an unprivileged user, without sudo.')
+        sock, active = libvirt_connection()
+        print(json.dumps(audit.inventory(sock, active)))
+        return
     sock,expected=preflight(args.smoke)
     print('Preflight OK.',sock or 'Smoke test only',len(expected),'running domains reported')
     if args.check:
@@ -203,11 +213,12 @@ def run(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--inventory',action='store_true',help='compare persistent NICs without starting Skydive')
     mode.add_argument('--check',action='store_true',help='local checks only, no download')
     mode.add_argument('--smoke',action='store_true',help='test agent and analyzer without libvirt')
     mode.add_argument('--live',action='store_true',help='start the viewer for this session')
     args=parser.parse_args()
-    args.check=not (args.live or args.smoke)
+    args.check=not (args.live or args.smoke or args.inventory)
     def interrupt(*_):
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM,interrupt)
