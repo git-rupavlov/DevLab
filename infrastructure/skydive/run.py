@@ -18,6 +18,8 @@ import tempfile
 import time
 import urllib.request
 
+import audit
+
 BASE = Path(__file__).resolve().parent
 URL = 'https://github.com/skydive-project/skydive/releases/download/v0.28.0/skydive'
 SHA = 'a3366c2af07cdb2e8cf6e576c16199bc802f0eb7a489f152cfa18bb249fc73c3'
@@ -161,12 +163,32 @@ def run(args):
                 print('Smoke test passed. No libvirt check performed.')
                 return
             if not ready:
-                print('PARTIAL: check libvirt events, socket and bridge mapping before accepting.')
+                print('PARTIAL: agent has not confirmed all running domains.')
+            def report():
+                try:
+                    interfaces, masters = audit.inspect_host(sock)
+                    status, payload = get('topology',pw)
+                    if status != 200:
+                        raise ValueError('Graph unavailable')
+                    result = audit.compare(json.loads(payload),interfaces,masters)
+                except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError,
+                        http.client.HTTPException) as exc:
+                    result = dict(result='PENDING', reason=type(exc).__name__)
+                print('C8000V audit',json.dumps(result),flush=True)
+
+            report()
             print('Open http://127.0.0.1:18082 via SSH. User viewer. Session password:',pw,flush=True)
-            print('Press Ctrl+C to stop both processes and remove local state.',flush=True)
+            print('Press Enter to repeat the audit or Ctrl+C to stop.',flush=True)
             while True:
-                time.sleep(2)
                 check()
+                if sys.stdin.isatty():
+                    import select
+                    if select.select([sys.stdin],[],[],2)[0]:
+                        if not sys.stdin.readline():
+                            return
+                        report()
+                else:
+                    time.sleep(2)
         finally:
             for p in reversed(children):
                 if p.poll() is None:
